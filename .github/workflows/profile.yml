@@ -9,7 +9,7 @@ on:
     - cron: "17 5 * * *"   # daily, 05:17 UTC
   workflow_dispatch:
   push:
-    branches: [redesign]   # lets the workflow be proved before it reaches main
+    branches: [main]       # rebuild when the generators change
     paths:
       - "scripts/**"
       - ".github/workflows/profile.yml"
