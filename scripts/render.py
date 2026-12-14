@@ -274,8 +274,10 @@ def terrain(d):
     weeks, t = d["weeks"], d["totals"]
     w, h = 880, 420
     a, b = 12.6, 4.6          # isometric half-width and half-depth
-    unit = 1.9                # vertical units per contribution
-    cap = 24                  # columns taller than this are clamped
+    # Height follows the square root of the day's count. A linear scale with a
+    # cap flattened 28 percent of the active days, which would have made the
+    # caption untrue; a square root keeps every day distinct from 1 to 208.
+    unit = 3.2
     x0, y0 = 7 * a + 34, 92
     css = """
   .col{animation:grow .55s cubic-bezier(.2,.8,.3,1) backwards}
@@ -307,7 +309,7 @@ def terrain(d):
         cx = x0 + (wi - di) * a
         cy = y0 + (wi + di) * b
         lv = 0 if v == 0 else min(4, 1 + (v * 4 - 1) // max(peak, 1))
-        hgt = min(v, cap) * unit
+        hgt = (v ** 0.5) * unit
         L, R, T = r(cx - a), r(cx + a), r(cx)
         yT, yM, yB = r(cy - hgt), r(cy + b - hgt), r(cy + 2 * b - hgt)
         parts = []
@@ -328,9 +330,8 @@ def terrain(d):
         b_.append(f'<circle class="peak" cx="{px:.1f}" cy="{py+b:.1f}" r="11" fill="none" '
                   f'stroke="{ACCENT}" stroke-width="1.5"/>')
     b_.append(f'<text x="40" y="{h-22}" class="cap2 d axis">'
-              f'EACH COLUMN IS ONE DAY &#183; HEIGHT IS CONTRIBUTIONS &#183; '
-              f'TALLEST IS {peak}</text>')
-    b_.append(f'<text x="40" y="{h-22}" class="cap2 d" style="display:none"/>')
+              f'EACH COLUMN IS ONE DAY &#183; HEIGHT FOLLOWS THE SQUARE ROOT OF '
+              f'THAT DAY&#8217;S COUNT &#183; TALLEST DAY {peak}</text>')
     return svg(w, h, css, "".join(b_))
 
 

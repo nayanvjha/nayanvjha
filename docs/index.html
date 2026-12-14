@@ -50,9 +50,9 @@
   </div>
 
   <div class="panel">
-    <div class="ttl">The same year as relief</div>
+    <div class="ttl">The same year as relief <span style="text-transform:none;letter-spacing:0">(height follows the square root of the day's count)</span></div>
     <div class="controls">
-      <label>Height <input type="range" id="exag" min="1" max="6" step="0.5" value="2"></label>
+      <label>Height <input type="range" id="exag" min="1" max="6" step="0.5" value="3"></label>
       <label>Depth <input type="range" id="depth" min="2" max="10" step="0.5" value="5"></label>
       <label><input type="checkbox" id="flip"> Look from the other side</label>
     </div>
@@ -121,7 +121,7 @@ function iso(){
   D.weeks.forEach((wk,wi)=>wk.forEach((v,di)=>cells.push([flip?cols-1-wi:wi,di,v,wi])));
   cells.sort((p,q)=>(p[0]+p[1])-(q[0]+q[1]));
   for(const [cw,di,v,wiReal] of cells){
-    const cx=x0+(cw-di)*a, cy=y0+(cw+di)*b, lv=level(v), hg=Math.min(v,24)*unit;
+    const cx=x0+(cw-di)*a, cy=y0+(cw+di)*b, lv=level(v), hg=Math.sqrt(v)*unit;
     const g=el('g',{});
     if(hg>0){
       g.appendChild(el('polygon',{points:`${cx-a},${cy+b-hg} ${cx},${cy+2*b-hg} ${cx},${cy+2*b} ${cx-a},${cy+b}`,fill:SIDE_L[lv]}));
