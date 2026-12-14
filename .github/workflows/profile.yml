@@ -1,0 +1,52 @@
+name: Rebuild profile
+
+# Redraws the profile panels from public GitHub data and commits them only when
+# something actually changed. Uses the default GITHUB_TOKEN, writes to this
+# repository alone, and needs no secrets.
+
+on:
+  schedule:
+    - cron: "17 5 * * *"   # daily, 05:17 UTC
+  workflow_dispatch:
+  push:
+    branches: [redesign]   # lets the workflow be proved before it reaches main
+    paths:
+      - "scripts/**"
+      - ".github/workflows/profile.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Collect public GitHub data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_USER: ${{ github.repository_owner }}
+        run: python3 -I scripts/data.py
+
+      - name: Render panels and README
+        run: |
+          python3 -I scripts/render.py
+          python3 -I scripts/readme.py
+
+      - name: Commit when the data changed
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Nothing changed; no commit."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "profile: daily rebuild $(date -u +%Y-%m-%d)"
+          git push

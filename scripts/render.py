@@ -217,9 +217,16 @@ def timeline():
         ty = y - 26 if up else y + 34
         b.append(f'<line x1="{x}" y1="{y + (-9 if up else 9)}" x2="{x}" y2="{ty + (10 if up else -14)}" '
                  f'stroke="{EDGE}"/>')
-        b.append(f'<text x="{x}" y="{ty-16}" class="yr d" text-anchor="middle">{yr}</text>')
-        b.append(f'<text x="{x}" y="{ty}" class="org t" text-anchor="middle">{esc(org)}</text>')
-        b.append(f'<text x="{x}" y="{ty+14}" class="rol m" text-anchor="middle">{esc(role)}</text>')
+        # Clamp the end markers so their labels cannot overflow the panel.
+        if i == 0:
+            anchor, lx = "start", 22
+        elif i == len(ROLES) - 1:
+            anchor, lx = "end", w - 22
+        else:
+            anchor, lx = "middle", x
+        b.append(f'<text x="{lx}" y="{ty-16}" class="yr d" text-anchor="{anchor}">{yr}</text>')
+        b.append(f'<text x="{lx}" y="{ty}" class="org t" text-anchor="{anchor}">{esc(org)}</text>')
+        b.append(f'<text x="{lx}" y="{ty+14}" class="rol m" text-anchor="{anchor}">{esc(role)}</text>')
         b.append('</g>')
     return svg(w, h, css, "".join(b))
 
