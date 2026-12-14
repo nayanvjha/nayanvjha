@@ -29,6 +29,8 @@ over Socket.IO.
 
 <img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/contributions.svg?v={contrib}" alt="Contribution calendar: {contributions} contributions in the last year, busiest day {peak} on {peakdate}" width="100%">
 
+<img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/terrain.svg?v={terrain}" alt="The same year drawn as isometric relief: each day is a column whose height is that day's contributions, tallest {peak}" width="100%">
+
 <img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/timeline.svg?v={timeline}" alt="Engineering timeline from C-DAC Noida in 2024 to Tatva Environment in 2026" width="100%">
 
 <img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/stack.svg?v={stack}" alt="Stack across product, intelligence, security and platform" width="100%">
@@ -51,6 +53,8 @@ over Socket.IO.
 | [AI-Based-security-log-analyzer-and-phising-detection](https://github.com/nayanvjha/AI-Based-security-log-analyzer-and-phising-detection) | Machine learning over security logs, with phishing detection. Python. |
 | [EV-Charging-Station-Simulator](https://github.com/nayanvjha/EV-Charging-Station-Simulator) | Asynchronous simulation of concurrent charging sessions, from the Bosch work. Python. |
 | [rapidry-app-releases](https://github.com/nayanvjha/rapidry-app-releases) | Direct Android builds for Rapidry. The product code is private. |
+
+{recent}
 
 <details>
 <summary><b>Recognition, education and research</b></summary>
@@ -117,11 +121,24 @@ def main():
     t = d["totals"]
     import datetime
     pd = datetime.date.fromisoformat(t["peakDate"]).strftime("%d %b %Y")
+    def recent_line(d):
+        """Most recently pushed public repositories, written by the daily run."""
+        items = d.get("recent") or []
+        if not items:
+            return ""
+        parts = []
+        for r in items:
+            when = datetime.date.fromisoformat(r["pushed"]).strftime("%d %b")
+            lang = f', {r["language"]}' if r.get("language") else ""
+            parts.append(f'[{r["name"]}]({r["url"]}) ({when}{lang})')
+        return "Last pushed to: " + " &#183; ".join(parts) + "."
+
     def stamp(name):
         with open(os.path.join(ROOT, "assets", name), "rb") as fh:
             return hashlib.md5(fh.read()).hexdigest()[:10]
 
     out = TPL.format(hero=stamp("hero.svg"), contrib=stamp("contributions.svg"),
+                     terrain=stamp("terrain.svg"), recent=recent_line(d),
                      timeline=stamp("timeline.svg"), stack=stamp("stack.svg"),
                      built=d["generated"], contributions=f'{t["contributions"]:,}',
                      peak=t["peak"], peakdate=pd)

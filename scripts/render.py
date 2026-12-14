@@ -266,6 +266,74 @@ def timeline():
     return svg(w, h, css, "".join(b))
 
 
+# --------------------------------------------------------------- terrain
+# An isometric reading of the same year: every day is a column whose height is
+# that day's contributions, so the shape of the year is legible as relief
+# rather than as shading. Drawn from data/github.json, not decoration.
+def terrain(d):
+    weeks, t = d["weeks"], d["totals"]
+    w, h = 880, 420
+    a, b = 12.6, 4.6          # isometric half-width and half-depth
+    unit = 1.9                # vertical units per contribution
+    cap = 24                  # columns taller than this are clamped
+    x0, y0 = 7 * a + 34, 92
+    css = """
+  .col{animation:grow .55s cubic-bezier(.2,.8,.3,1) backwards}
+  @keyframes grow{from{opacity:0;transform:translateY(10px)}}
+  .cap2{font-size:11px;letter-spacing:1.5px}
+  .peak{animation:beat 2.6s ease-in-out infinite}
+  @keyframes beat{0%,100%{opacity:.35}50%{opacity:1}}
+  @media (max-width:480px){
+    .lbl{font-size:22px} .cap2{font-size:22px} .axis{display:none}
+  }
+"""
+    # Face colours: top is the usual scale, the two sides are fixed shades of it.
+    side_l = ["#0E131A", "#241C0E", "#463415", "#6E501B", "#956824"]
+    side_r = ["#0B0F15", "#1A140A", "#332610", "#523C14", "#6E4D1B"]
+    b_ = [panel(w, h, "the year as relief")]
+    peak = t["peak"]
+    cells = []
+    for wi, week in enumerate(weeks):
+        for di, v in enumerate(week):
+            cells.append((wi, di, v))
+    # Painter's algorithm: far columns first, so near ones overlap them.
+    cells.sort(key=lambda c: (c[0] + c[1]))
+    peak_pt = None
+    # One animated group per isometric diagonal rather than one per day: the
+    # wave reads the same and it saves about a thousand attributes.
+    r = lambda n: f"{n:.1f}".rstrip("0").rstrip(".")
+    diagonals = {}
+    for wi, di, v in cells:
+        cx = x0 + (wi - di) * a
+        cy = y0 + (wi + di) * b
+        lv = 0 if v == 0 else min(4, 1 + (v * 4 - 1) // max(peak, 1))
+        hgt = min(v, cap) * unit
+        L, R, T = r(cx - a), r(cx + a), r(cx)
+        yT, yM, yB = r(cy - hgt), r(cy + b - hgt), r(cy + 2 * b - hgt)
+        parts = []
+        if hgt > 0:
+            parts.append(f'<polygon points="{L},{yM} {T},{yB} {T},{r(cy+2*b)} {L},{r(cy+b)}" '
+                         f'fill="{side_l[lv]}"/>')
+            parts.append(f'<polygon points="{T},{yB} {R},{yM} {R},{r(cy+b)} {T},{r(cy+2*b)}" '
+                         f'fill="{side_r[lv]}"/>')
+        parts.append(f'<polygon points="{T},{yT} {R},{yM} {T},{yB} {L},{yM}" fill="{SCALE[lv]}"/>')
+        diagonals.setdefault(wi + di, []).append("".join(parts))
+        if v == peak and peak_pt is None:
+            peak_pt = (cx, cy - hgt)
+    for k in sorted(diagonals):
+        b_.append(f'<g class="col" style="animation-delay:{0.15 + k * 0.012:.2f}s">'
+                  + "".join(diagonals[k]) + '</g>')
+    if peak_pt:
+        px, py = peak_pt
+        b_.append(f'<circle class="peak" cx="{px:.1f}" cy="{py+b:.1f}" r="11" fill="none" '
+                  f'stroke="{ACCENT}" stroke-width="1.5"/>')
+    b_.append(f'<text x="40" y="{h-22}" class="cap2 d axis">'
+              f'EACH COLUMN IS ONE DAY &#183; HEIGHT IS CONTRIBUTIONS &#183; '
+              f'TALLEST IS {peak}</text>')
+    b_.append(f'<text x="40" y="{h-22}" class="cap2 d" style="display:none"/>')
+    return svg(w, h, css, "".join(b_))
+
+
 # ---------------------------------------------------------------- stack
 # Each entry is (full label, phone label). The phone label is at most 16
 # characters so it fits a 200-unit column at the larger phone type size.
@@ -318,7 +386,8 @@ def main():
         d = json.load(f)
     os.makedirs(OUT, exist_ok=True)
     files = {"hero.svg": hero(d), "contributions.svg": contributions(d),
-             "timeline.svg": timeline(), "stack.svg": stack()}
+             "timeline.svg": timeline(), "stack.svg": stack(),
+             "terrain.svg": terrain(d)}
     for name, content in files.items():
         with open(os.path.join(OUT, name), "w") as f:
             f.write(content)

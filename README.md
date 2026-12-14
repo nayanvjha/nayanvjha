@@ -19,6 +19,8 @@ over Socket.IO.
 
 <img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/contributions.svg?v=09e622492b" alt="Contribution calendar: 4,301 contributions in the last year, busiest day 208 on 29 Nov 2026" width="100%">
 
+<img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/terrain.svg?v=4db5a3619a" alt="The same year drawn as isometric relief: each day is a column whose height is that day's contributions, tallest 208" width="100%">
+
 <img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/timeline.svg?v=268efae6c6" alt="Engineering timeline from C-DAC Noida in 2024 to Tatva Environment in 2026" width="100%">
 
 <img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/stack.svg?v=1b0d80fc69" alt="Stack across product, intelligence, security and platform" width="100%">
@@ -41,6 +43,8 @@ over Socket.IO.
 | [AI-Based-security-log-analyzer-and-phising-detection](https://github.com/nayanvjha/AI-Based-security-log-analyzer-and-phising-detection) | Machine learning over security logs, with phishing detection. Python. |
 | [EV-Charging-Station-Simulator](https://github.com/nayanvjha/EV-Charging-Station-Simulator) | Asynchronous simulation of concurrent charging sessions, from the Bosch work. Python. |
 | [rapidry-app-releases](https://github.com/nayanvjha/rapidry-app-releases) | Direct Android builds for Rapidry. The product code is private. |
+
+
 
 <details>
 <summary><b>Recognition, education and research</b></summary>

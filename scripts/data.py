@@ -68,6 +68,12 @@ def collect():
         best = max(best, run)
 
     repos = [r for r in u["repositories"]["nodes"] if not r["isArchived"]]
+    # Recently pushed public repositories. The profile repository itself is
+    # excluded: the daily rebuild pushes to it, so it would always be first and
+    # would say nothing about the work.
+    recent = [{"name": r["name"], "url": r["url"], "pushed": r["pushedAt"][:10],
+               "language": (r["primaryLanguage"] or {}).get("name") or ""}
+              for r in repos if r["name"].lower() != USER.lower()][:3]
     langs = {}
     for r in repos:
         if r["primaryLanguage"]:
@@ -92,6 +98,7 @@ def collect():
             "peakDate": peak["date"],
         },
         "languages": sorted(langs.items(), key=lambda kv: -kv[1]),
+        "recent": recent,
     }
 
 
