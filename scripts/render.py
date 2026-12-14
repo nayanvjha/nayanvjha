@@ -115,7 +115,7 @@ def contributions(d):
     weeks, t = d["weeks"], d["totals"]
     cell, gap = 11, 3
     left, top = 40, 74
-    w, h = 880, top + 7 * (cell + gap) + 66
+    w, h = 880, top + 7 * (cell + gap) + 100
     peak = t["peak"]
 
     def lvl(v):
@@ -160,7 +160,7 @@ def contributions(d):
     if peak_xy:
         px, py = peak_xy
         b.append(f'<circle class="pk" cx="{px}" cy="{py}" r="9" fill="none" stroke="{ACCENT}" stroke-width="1.5"/>')
-        ty = h - 36
+        ty = h - 62
         b.append(f'<line x1="{px}" y1="{py+12}" x2="{px}" y2="{ty-12}" stroke="{ACCENT_DIM}" stroke-dasharray="2 3"/>')
         anchor = "end" if px > 620 else "start"
         dx = -8 if anchor == "end" else 8
@@ -170,11 +170,11 @@ def contributions(d):
         b.append(f'<text x="{px+dx}" y="{ty+12}" class="cap d" text-anchor="{anchor}">BUSIEST DAY OF THE YEAR</text>')
 
     lx = w - 150
-    b.append(f'<text x="{lx-26}" y="{h-18}" class="cap d">LESS</text>')
+    b.append(f'<text x="{lx-26}" y="{h-21}" class="cap d">LESS</text>')
     for i, c in enumerate(SCALE):
-        b.append(f'<rect x="{lx+i*15}" y="{h-27}" width="11" height="11" rx="2.5" fill="{c}"/>')
-    b.append(f'<text x="{lx+78}" y="{h-18}" class="cap d">MORE</text>')
-    b.append(f'<text x="40" y="{h-18}" class="cap d">'
+        b.append(f'<rect x="{lx+i*15}" y="{h-30}" width="11" height="11" rx="2.5" fill="{c}"/>')
+    b.append(f'<text x="{lx+78}" y="{h-21}" class="cap d">MORE</text>')
+    b.append(f'<text x="40" y="{h-21}" class="cap d">'
              f'{t["activeDays"]} ACTIVE DAYS &#183; LONGEST RUN {t["longestStreak"]} DAYS &#183; '
              f'{t["reposWithCommits"]} REPOSITORIES</text>')
     return svg(w, h, css, "".join(b))
