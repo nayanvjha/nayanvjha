@@ -17,7 +17,7 @@ Customer, delivery agent and admin apps on one Node.js and PostgreSQL backend, w
 22-state order lifecycle, QR labels, OTP sign-in, Razorpay payments and live updates
 over Socket.IO.
 
-<img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/contributions.svg?v=70c6b26dd5" alt="Contribution calendar: 4,295 contributions in the last year, busiest day 208 on 29 Nov 2026" width="100%">
+<img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/contributions.svg?v=415aca6d80" alt="Contribution calendar: 4,295 contributions in the last year, busiest day 208 on 29 Nov 2026" width="100%">
 
 <img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/timeline.svg?v=c44c52766a" alt="Engineering timeline from C-DAC Noida in 2024 to Tatva Environment in 2026" width="100%">
 

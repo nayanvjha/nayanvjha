@@ -162,15 +162,24 @@ def contributions(d):
         b.append(f'<circle class="pk" cx="{px}" cy="{py}" r="9" fill="none" stroke="{ACCENT}" stroke-width="1.5"/>')
         ty = h - 62
         b.append(f'<line x1="{px}" y1="{py+12}" x2="{px}" y2="{ty-12}" stroke="{ACCENT_DIM}" stroke-dasharray="2 3"/>')
-        anchor = "end" if px > 620 else "start"
-        dx = -8 if anchor == "end" else 8
         date = datetime.date.fromisoformat(t["peakDate"]).strftime("%d %b %Y")
-        b.append(f'<text x="{px+dx}" y="{ty-2}" class="ann a" text-anchor="{anchor}">'
-                 f'{peak} contributions on {date}</text>')
-        b.append(f'<text x="{px+dx}" y="{ty+12}" class="cap d" text-anchor="{anchor}">BUSIEST DAY OF THE YEAR</text>')
+        label = f"{peak} contributions on {date}"
+        caption = "BUSIEST DAY OF THE YEAR"
+        # Monospace advance is about 0.6em, so the widest of the two lines is
+        # known before it is drawn. Choose the side that fits; park it at the
+        # right edge when neither does, rather than letting it run off the panel.
+        wide = max(len(label) * 8.4, len(caption) * 6.6)
+        if px + 8 + wide <= w - 40:
+            anchor, tx = "start", px + 8
+        elif px - 8 - wide >= 40:
+            anchor, tx = "end", px - 8
+        else:
+            anchor, tx = "end", w - 40
+        b.append(f'<text x="{tx}" y="{ty-2}" class="ann a" text-anchor="{anchor}">{label}</text>')
+        b.append(f'<text x="{tx}" y="{ty+12}" class="cap d" text-anchor="{anchor}">{caption}</text>')
 
     lx = w - 150
-    b.append(f'<text x="{lx-34}" y="{h-21}" class="cap d">LESS</text>')
+    b.append(f'<text x="{lx-8}" y="{h-21}" class="cap d" text-anchor="end">LESS</text>')
     for i, c in enumerate(SCALE):
         b.append(f'<rect x="{lx+i*15}" y="{h-30}" width="11" height="11" rx="2.5" fill="{c}"/>')
     b.append(f'<text x="{lx+78}" y="{h-21}" class="cap d">MORE</text>')
