@@ -10,9 +10,9 @@
   @keyframes in{from{opacity:0;transform:translateY(10px)}}
   .hd{font-size:12px;letter-spacing:1.8px}
   .it{font-size:14px}
-  .itS{font-size:20px;display:none}
+  .itS{font-size:18px;display:none}
   @media (max-width:480px){
-    .hd{font-size:20px} .it{display:none} .itS{display:block}
+    .lbl{font-size:22px} .hd{font-size:20px} .it{display:none} .itS{display:block}
   }
   .flow{stroke-dasharray:4 4;animation:flow 2.4s linear infinite}
   @keyframes flow{to{stroke-dashoffset:-16}}

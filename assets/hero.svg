@@ -13,6 +13,7 @@
   .cap{font-size:11px;letter-spacing:1.5px}
   .capS{font-size:20px;letter-spacing:1.5px;display:none}
   @media (max-width:480px){
+    .lbl{font-size:22px}
     .nm{font-size:72px} .rl{font-size:30px} .tail{display:none}
     .ty,.car{display:none} .num{font-size:46px}
     .cap{display:none} .capS{display:block}

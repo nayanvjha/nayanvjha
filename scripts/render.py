@@ -68,6 +68,7 @@ def hero(d):
   .cap{font-size:11px;letter-spacing:1.5px}
   .capS{font-size:20px;letter-spacing:1.5px;display:none}
   @media (max-width:480px){
+    .lbl{font-size:22px}
     .nm{font-size:72px} .rl{font-size:30px} .tail{display:none}
     .ty,.car{display:none} .num{font-size:46px}
     .cap{display:none} .capS{display:block}
@@ -233,7 +234,7 @@ def timeline():
   .org{font-size:16px;font-weight:700}
   .rol{font-size:12.5px}
   @media (max-width:480px){
-    .yr,.rol{display:none} .org{font-size:26px}
+    .lbl{font-size:22px} .yr,.rol{display:none} .org{font-size:22px}
   }
 """
     b = [panel(w, h, "engineering timeline")]
@@ -287,9 +288,9 @@ def stack():
   @keyframes in{from{opacity:0;transform:translateY(10px)}}
   .hd{font-size:12px;letter-spacing:1.8px}
   .it{font-size:14px}
-  .itS{font-size:20px;display:none}
+  .itS{font-size:18px;display:none}
   @media (max-width:480px){
-    .hd{font-size:20px} .it{display:none} .itS{display:block}
+    .lbl{font-size:22px} .hd{font-size:20px} .it{display:none} .itS{display:block}
   }
   .flow{stroke-dasharray:4 4;animation:flow 2.4s linear infinite}
   @keyframes flow{to{stroke-dashoffset:-16}}
