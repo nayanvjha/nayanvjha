@@ -285,8 +285,10 @@ def terrain(d):
   .cap2{font-size:11px;letter-spacing:1.5px}
   .peak{animation:beat 2.6s ease-in-out infinite}
   @keyframes beat{0%,100%{opacity:.35}50%{opacity:1}}
+  .axisS{display:none}
   @media (max-width:480px){
-    .lbl{font-size:22px} .cap2{font-size:22px} .axis{display:none}
+    .lbl{font-size:22px} .cap2{font-size:22px}
+    .axis{display:none} .axisS{display:block}
   }
 """
     # Face colours: top is the usual scale, the two sides are fixed shades of it.
@@ -332,6 +334,8 @@ def terrain(d):
     b_.append(f'<text x="40" y="{h-22}" class="cap2 d axis">'
               f'EACH COLUMN IS ONE DAY &#183; HEIGHT FOLLOWS THE SQUARE ROOT OF '
               f'THAT DAY&#8217;S COUNT &#183; TALLEST DAY {peak}</text>')
+    b_.append(f'<text x="40" y="{h-22}" class="cap2 d axisS">'
+              f'ONE COLUMN PER DAY &#183; TALLEST {peak}</text>')
     return svg(w, h, css, "".join(b_))
 
 

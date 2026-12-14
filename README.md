@@ -19,7 +19,7 @@ over Socket.IO.
 
 <img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/contributions.svg?v=972b7fb0d9" alt="Contribution calendar: 4,309 contributions in the last year, busiest day 208 on 29 Nov 2026" width="100%">
 
-<img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/terrain.svg?v=667cf5959c" alt="The same year drawn as isometric relief: each day is a column whose height is that day's contributions, tallest 208" width="100%">
+<img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/terrain.svg?v=b3e718ebe7" alt="The same year drawn as isometric relief: each day is a column whose height is that day's contributions, tallest 208" width="100%">
 
 <sub>These are still images, because an image on GitHub cannot respond to a pointer.
 <a href="https://nayanvjha.github.io/nayanvjha/">Open the same data where it can</a>:
