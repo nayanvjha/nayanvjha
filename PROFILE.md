@@ -9,8 +9,10 @@ renders the GitHub profile README. Written 14 December 2026.
 scripts/data.py      reads the public GitHub GraphQL API, writes data/github.json
 scripts/render.py    draws assets/*.svg from that data
 scripts/readme.py    writes README.md from a template, stamping each image
-assets/*.svg         the four panels, generated (do not hand-edit)
+assets/*.svg         the five panels, generated (do not hand-edit)
 data/github.json     the only numbers the profile shows, generated
+docs/index.html      the interactive companion, served by GitHub Pages
+docs/github.json     a copy of the data file; render.py keeps it in step
 .github/workflows/profile.yml   daily rebuild
 ```
 
@@ -39,6 +41,11 @@ visitor sees. If you rebuild locally, do not commit the data file.
 - Roles on the timeline: the `ROLES` list in `scripts/render.py`.
 - Stack columns: the `DOMAINS` list in `scripts/render.py`.
 - Colours and type: the constants at the top of `scripts/render.py`.
+- The relief panel: `terrain()` in `scripts/render.py`. `a` and `b` set the
+  isometric half-width and half-depth, `unit` the vertical exaggeration and
+  `cap` the height at which a very busy day stops growing.
+- The companion page: `docs/index.html`, plain HTML with no dependencies. It
+  reads `docs/github.json`, which the build copies from `data/github.json`.
 
 Then rebuild and commit. A pull request is not needed; the workflow will not
 fight you, but see the conflict note below.
@@ -57,6 +64,10 @@ python3 -I scripts/render.py && python3 -I scripts/readme.py
 git commit -am "..." && git push
 ```
 
+**Check a link with `curl`, not with `gh api`.** A renamed repository still
+resolves through the API under its old name, so `gh api repos/...` returned 200
+for a link that gave a visitor a 404. Request the web URL.
+
 **Images are cached hard.** Two separate caches sit in front of the panels.
 A relative image path in the README is rewritten to
 `github.com/<owner>/<repo>/raw/...`, which was observed serving a panel that was
@@ -68,8 +79,10 @@ host was still serving old bytes, that stale copy can persist until it expires.
 **When you change a panel, wait a few minutes before judging the result, and
 confirm with `curl` rather than the browser.**
 
-**`<picture>` does not work here.** GitHub strips `<source>` elements inside
-`<picture>`, so `prefers-color-scheme` image switching is not available. Every
+**`<picture>` did not work in my test.** GitHub's own documentation describes
+`<picture>` with a `prefers-color-scheme` `<source>` as supported, but in the
+form I pushed to this repository the `<source>` elements were stripped and only
+an empty `<picture>` survived. Retest it before relying on it. Every
 panel carries its own dark background and is designed to read on both GitHub
 themes. Do not reintroduce the `<picture>` technique without testing it first.
 
@@ -111,6 +124,12 @@ gh workflow disable "Rebuild profile" --repo nayanvjha/nayanvjha
 
 A full clone of the original repository, with history, is also kept outside this
 repository at `/Volumes/WD GREEN/Portfolio/github-profile/backup`.
+
+To take down only the companion page, disable Pages:
+
+```
+gh api -X DELETE repos/nayanvjha/nayanvjha/pages
+```
 
 To stop only the automation and keep the design, disable the workflow. The panels
 stay exactly as they were on the last run.
