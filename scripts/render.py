@@ -170,7 +170,7 @@ def contributions(d):
         b.append(f'<text x="{px+dx}" y="{ty+12}" class="cap d" text-anchor="{anchor}">BUSIEST DAY OF THE YEAR</text>')
 
     lx = w - 150
-    b.append(f'<text x="{lx-26}" y="{h-21}" class="cap d">LESS</text>')
+    b.append(f'<text x="{lx-34}" y="{h-21}" class="cap d">LESS</text>')
     for i, c in enumerate(SCALE):
         b.append(f'<rect x="{lx+i*15}" y="{h-30}" width="11" height="11" rx="2.5" fill="{c}"/>')
     b.append(f'<text x="{lx+78}" y="{h-21}" class="cap d">MORE</text>')
