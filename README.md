@@ -45,7 +45,7 @@ hover any day, filter the year, change the relief.</sub>
 | [in-the-margins-template](https://github.com/nayanvjha/in-the-margins-template) | A cinematic single-page site built as twelve scenes. TypeScript. |
 | [SPECTRA-QUANTUM-CRYPTO](https://github.com/nayanvjha/SPECTRA-QUANTUM-CRYPTO) | Post-quantum cryptography experiments. Python. |
 | [AI-Based-security-log-analyzer-and-phising-detection](https://github.com/nayanvjha/AI-Based-security-log-analyzer-and-phising-detection) | Machine learning over security logs, with phishing detection. Python. |
-| [EV-Charging-Station-Simulator](https://github.com/nayanvjha/EV-Charging-Station-Simulator) | Asynchronous simulation of concurrent charging sessions, from the Bosch work. Python. |
+| [EV-Charging-Station-Simulator-2.0](https://github.com/nayanvjha/EV-Charging-Station-Simulator-2.0) | Asynchronous simulation of concurrent charging sessions, from the Bosch work. Python. |
 | [rapidry-app-releases](https://github.com/nayanvjha/rapidry-app-releases) | Direct Android builds for Rapidry. The product code is private. |
 
 Last pushed to: [platform1](https://github.com/nayanvjha/platform1) (14 Dec, TypeScript) &#183; [lighthouse](https://github.com/nayanvjha/lighthouse) (09 Dec, TypeScript) &#183; [in-the-margins-template](https://github.com/nayanvjha/in-the-margins-template) (14 Sep, TypeScript).
