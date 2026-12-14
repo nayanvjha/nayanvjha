@@ -66,6 +66,12 @@ def hero(d):
   .ty{font-size:16.5px}
   .num{font-size:27px;font-weight:700}
   .cap{font-size:11px;letter-spacing:1.5px}
+  .capS{font-size:20px;letter-spacing:1.5px;display:none}
+  @media (max-width:480px){
+    .nm{font-size:72px} .rl{font-size:30px} .tail{display:none}
+    .ty,.car{display:none} .num{font-size:46px}
+    .cap{display:none} .capS{display:block}
+  }
   .rise{animation:rise .7s cubic-bezier(.2,.7,.3,1) backwards}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}}
   #clip rect{animation:type 2.6s steps(%d) .5s backwards}
@@ -90,22 +96,24 @@ def hero(d):
 
     b.append(f'<text x="34" y="98" class="nm t rise">Nayan Kumar</text>')
     b.append(f'<text x="34" y="130" class="rl m rise" style="animation-delay:.12s">'
-             f'CTO <tspan class="d">/</tspan> product engineer <tspan class="d">/</tspan> '
-             f'security by training <tspan class="d">/</tspan> Gurugram</text>')
+             f'CTO <tspan class="d">/</tspan> product engineer'
+             f'<tspan class="tail"> <tspan class="d">/</tspan> security by training '
+             f'<tspan class="d">/</tspan> Gurugram</tspan></text>')
     b.append(f'<g clip-path="url(#clip)"><text x="34" y="172" class="ty a">'
              f'<tspan class="d">$ </tspan>{esc(line)}</text></g>')
     b.append(f'<rect class="car" x="{34+chars*9.92}" y="159" width="9" height="17" fill="{ACCENT}" opacity=".85"/>')
 
-    stats = [(f'{t["contributions"]:,}', "CONTRIBUTIONS, 1Y"),
-             (f'{t["commits"]:,}', "COMMITS"),
-             (f'{t["mergedPrs"]:,}', "PRS MERGED"),
-             (f'{t["activeDays"]}', "ACTIVE DAYS")]
+    stats = [(f'{t["contributions"]:,}', "CONTRIBUTIONS, 1Y", "1Y"),
+             (f'{t["commits"]:,}', "COMMITS", "COMMITS"),
+             (f'{t["mergedPrs"]:,}', "PRS MERGED", "PRS"),
+             (f'{t["activeDays"]}', "ACTIVE DAYS", "DAYS")]
     x = 34
     b.append(f'<line x1="34" y1="196" x2="{w-34}" y2="196" stroke="{EDGE}"/>')
-    for i, (n, c) in enumerate(stats):
+    for i, (n, c, short) in enumerate(stats):
         b.append(f'<g class="rise" style="animation-delay:{.8+i*.1:.2f}s">'
                  f'<text x="{x}" y="224" class="num a">{n}</text>'
-                 f'<text x="{x}" y="240" class="cap d">{c}</text></g>')
+                 f'<text x="{x}" y="240" class="cap d">{c}</text>'
+                 f'<text x="{x}" y="244" class="capS d">{short}</text></g>')
         x += 200
     return svg(w, h, css, "".join(b))
 
@@ -132,6 +140,13 @@ def contributions(d):
   .cap{font-size:11px;letter-spacing:1.5px}
   .mon{font-size:11.5px}
   .ann{font-size:14px}
+  .annS{font-size:28px;display:none}
+  .statS{font-size:22px;letter-spacing:1.5px;display:none}
+  @media (max-width:480px){
+    .lbl{font-size:22px}
+    .mon,.rowlab,.legend,.annL,.busy,.statL{display:none}
+    .annS,.statS{display:block}
+  }
 """
     b = [panel(w, h, f"contribution calendar / {t['contributions']:,} in the last year")]
     peak_xy = None
@@ -155,7 +170,7 @@ def contributions(d):
         lab = datetime.date(int(m[:4]), int(m[5:7]), 1).strftime("%b").upper()
         b.append(f'<text x="{x}" y="{top-9}" class="mon d">{lab}</text>')
     for di, lab in ((1, "MON"), (3, "WED"), (5, "FRI")):
-        b.append(f'<text x="8" y="{top+di*(cell+gap)+9}" class="cap d">{lab}</text>')
+        b.append(f'<text x="8" y="{top+di*(cell+gap)+9}" class="cap d rowlab">{lab}</text>')
 
     if peak_xy:
         px, py = peak_xy
@@ -175,17 +190,24 @@ def contributions(d):
             anchor, tx = "end", px - 8
         else:
             anchor, tx = "end", w - 40
-        b.append(f'<text x="{tx}" y="{ty-2}" class="ann a" text-anchor="{anchor}">{label}</text>')
-        b.append(f'<text x="{tx}" y="{ty+12}" class="cap d" text-anchor="{anchor}">{caption}</text>')
+        b.append(f'<text x="{tx}" y="{ty-2}" class="ann a annL" text-anchor="{anchor}">{label}</text>')
+        b.append(f'<text x="{tx}" y="{ty+12}" class="cap d busy" text-anchor="{anchor}">{caption}</text>')
+        # Phone-sized variant: short enough to stay inside the panel wherever
+        # the peak falls, so it is always anchored to the right edge.
+        shortd = datetime.date.fromisoformat(t["peakDate"]).strftime("%d %b")
+        b.append(f'<text x="{w-40}" y="{ty+6}" class="ann a annS" text-anchor="end">'
+                 f'{peak} on {shortd}</text>')
 
     lx = w - 150
-    b.append(f'<text x="{lx-8}" y="{h-21}" class="cap d" text-anchor="end">LESS</text>')
+    b.append(f'<text x="{lx-8}" y="{h-21}" class="cap d legend" text-anchor="end">LESS</text>')
     for i, c in enumerate(SCALE):
-        b.append(f'<rect x="{lx+i*15}" y="{h-30}" width="11" height="11" rx="2.5" fill="{c}"/>')
-    b.append(f'<text x="{lx+78}" y="{h-21}" class="cap d">MORE</text>')
-    b.append(f'<text x="40" y="{h-21}" class="cap d">'
+        b.append(f'<rect class="legend" x="{lx+i*15}" y="{h-30}" width="11" height="11" rx="2.5" fill="{c}"/>')
+    b.append(f'<text x="{lx+78}" y="{h-21}" class="cap d legend">MORE</text>')
+    b.append(f'<text x="40" y="{h-21}" class="cap d statL">'
              f'{t["activeDays"]} ACTIVE DAYS &#183; LONGEST RUN {t["longestStreak"]} DAYS &#183; '
              f'{t["reposWithCommits"]} REPOSITORIES</text>')
+    b.append(f'<text x="40" y="{h-18}" class="d statS">'
+             f'{t["activeDays"]} ACTIVE DAYS &#183; {t["longestStreak"]} DAY RUN</text>')
     return svg(w, h, css, "".join(b))
 
 
@@ -210,6 +232,9 @@ def timeline():
   .yr{font-size:11px;letter-spacing:1.4px}
   .org{font-size:16px;font-weight:700}
   .rol{font-size:12.5px}
+  @media (max-width:480px){
+    .yr,.rol{display:none} .org{font-size:26px}
+  }
 """
     b = [panel(w, h, "engineering timeline")]
     y = 110
@@ -241,11 +266,17 @@ def timeline():
 
 
 # ---------------------------------------------------------------- stack
+# Each entry is (full label, phone label). The phone label is at most 16
+# characters so it fits a 200-unit column at the larger phone type size.
 DOMAINS = [
-    ("PRODUCT", ["React and Next.js", "React Native, Expo", "Node.js, NestJS", "PostgreSQL, Redis"]),
-    ("INTELLIGENCE", ["LLM workflows", "Retrieval, Neo4j", "Vector search", "scikit-learn, PyTorch"]),
-    ("SECURITY", ["OWASP, app security", "TLS and PKI", "Anomaly detection", "Deception systems"]),
-    ("PLATFORM", ["Docker, Linux", "CI and continuous deploy", "Railway, Vercel, AWS", "WebSockets, realtime"]),
+    ("PRODUCT", [("React and Next.js", "React, Next.js"), ("React Native, Expo", "React Native"),
+                 ("Node.js, NestJS", "Node.js, NestJS"), ("PostgreSQL, Redis", "PostgreSQL")]),
+    ("INTELLIGENCE", [("LLM workflows", "LLM workflows"), ("Retrieval, Neo4j", "Retrieval, Neo4j"),
+                      ("Vector search", "Vector search"), ("scikit-learn, PyTorch", "scikit-learn")]),
+    ("SECURITY", [("OWASP, app security", "App security"), ("TLS and PKI", "TLS and PKI"),
+                  ("Anomaly detection", "Anomaly detect."), ("Deception systems", "Deception")]),
+    ("PLATFORM", [("Docker, Linux", "Docker, Linux"), ("CI and continuous deploy", "CI and deploy"),
+                  ("Railway, Vercel, AWS", "Railway, Vercel"), ("WebSockets, realtime", "WebSockets")]),
 ]
 
 
@@ -256,6 +287,10 @@ def stack():
   @keyframes in{from{opacity:0;transform:translateY(10px)}}
   .hd{font-size:12px;letter-spacing:1.8px}
   .it{font-size:14px}
+  .itS{font-size:20px;display:none}
+  @media (max-width:480px){
+    .hd{font-size:20px} .it{display:none} .itS{display:block}
+  }
   .flow{stroke-dasharray:4 4;animation:flow 2.4s linear infinite}
   @keyframes flow{to{stroke-dashoffset:-16}}
 """
@@ -267,8 +302,9 @@ def stack():
         b.append(f'<g class="col" style="animation-delay:{.15+i*.1:.2f}s">')
         b.append(f'<circle cx="{x+6}" cy="64" r="4" fill="{ACCENT}"/>')
         b.append(f'<text x="{x+20}" y="68" class="hd a">{name}</text>')
-        for j, it in enumerate(items):
-            b.append(f'<text x="{x+20}" y="{100+j*26}" class="it m">{esc(it)}</text>')
+        for j, (full, short) in enumerate(items):
+            b.append(f'<text x="{x+20}" y="{100+j*26}" class="it m">{esc(full)}</text>')
+            b.append(f'<text x="{x+20}" y="{104+j*26}" class="itS m">{esc(short)}</text>')
             b.append(f'<line x1="{x+6}" y1="{95+j*26}" x2="{x+12}" y2="{95+j*26}" stroke="{EDGE}"/>')
         if i < 3:
             b.append(f'<line x1="{x+cw-16}" y1="80" x2="{x+cw-16}" y2="{h-30}" stroke="{EDGE}" stroke-opacity=".6"/>')
