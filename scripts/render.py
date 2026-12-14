@@ -388,6 +388,12 @@ def main():
     files = {"hero.svg": hero(d), "contributions.svg": contributions(d),
              "timeline.svg": timeline(), "stack.svg": stack(),
              "terrain.svg": terrain(d)}
+    # The companion page reads the same data file; keep its copy in step.
+    docs = os.path.join(ROOT, "docs")
+    if os.path.isdir(docs):
+        import shutil
+        shutil.copyfile(os.path.join(ROOT, "data", "github.json"),
+                        os.path.join(docs, "github.json"))
     for name, content in files.items():
         with open(os.path.join(OUT, name), "w") as f:
             f.write(content)

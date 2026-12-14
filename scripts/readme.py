@@ -31,6 +31,10 @@ over Socket.IO.
 
 <img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/terrain.svg?v={terrain}" alt="The same year drawn as isometric relief: each day is a column whose height is that day's contributions, tallest {peak}" width="100%">
 
+<sub>These are still images, because an image on GitHub cannot respond to a pointer.
+<a href="https://nayanvjha.github.io/nayanvjha/">Open the same data where it can</a>:
+hover any day, filter the year, change the relief.</sub>
+
 <img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/timeline.svg?v={timeline}" alt="Engineering timeline from C-DAC Noida in 2024 to Tatva Environment in 2026" width="100%">
 
 <img src="https://raw.githubusercontent.com/nayanvjha/nayanvjha/main/assets/stack.svg?v={stack}" alt="Stack across product, intelligence, security and platform" width="100%">
@@ -111,7 +115,8 @@ Last rebuilt {built}.
 [Experience](https://nayanvjha.dev/experience) &nbsp;·&nbsp;
 [Resume](https://nayanvjha.dev/Nayan_Kumar_Resume.pdf) &nbsp;·&nbsp;
 [LinkedIn](https://www.linkedin.com/in/nayan-kumar-731132296/) &nbsp;·&nbsp;
-[Get in touch](https://nayanvjha.dev/contact)
+[Get in touch](https://nayanvjha.dev/contact) &nbsp;&#183;&nbsp;
+[The year, interactive](https://nayanvjha.github.io/nayanvjha/)
 """
 
 

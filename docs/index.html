@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nayan Kumar, the year in contributions</title>
+<meta name="description" content="An interactive view of the same contribution data the GitHub profile draws, where the interaction GitHub cannot run actually works.">
+<style>
+  :root{
+    --ink:#0A0E14; --edge:#1B2430; --text:#E8EDF2; --muted:#8795A4; --dim:#59646F;
+    --accent:#E8A33D;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#06080C;color:var(--text);font-family:var(--mono);
+       font-size:14px;line-height:1.6;padding:28px 20px 64px}
+  main{max-width:920px;margin:0 auto}
+  h1{font-size:28px;letter-spacing:-.5px;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 28px;max-width:62ch}
+  a{color:var(--accent)}
+  .panel{background:var(--ink);border:1px solid var(--edge);border-radius:10px;
+         padding:18px;margin-bottom:18px;position:relative}
+  .ttl{color:var(--dim);letter-spacing:1.6px;font-size:11px;text-transform:uppercase;margin-bottom:14px}
+  .controls{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px;
+            color:var(--muted);font-size:12px}
+  input[type=range]{accent-color:var(--accent);width:150px}
+  .grid{overflow-x:auto;padding-bottom:4px}
+  .stats{display:flex;gap:34px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+  .stats b{display:block;color:var(--accent);font-size:22px;font-weight:700}
+  .stats span{color:var(--dim);font-size:11px;letter-spacing:1.4px}
+  #tip{position:fixed;pointer-events:none;background:#121821;border:1px solid var(--edge);
+       border-radius:6px;padding:6px 9px;font-size:12px;opacity:0;transition:opacity .12s;z-index:9}
+  rect.day{cursor:crosshair}
+  footer{color:var(--dim);font-size:12px;margin-top:26px}
+  .err{color:var(--accent)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<main>
+  <h1>The year in contributions</h1>
+  <p class="sub">The GitHub profile draws this data as still images, because an image on
+  GitHub cannot respond to a pointer. Here it can. Same numbers, same source file,
+  read live from the repository that builds the profile.</p>
+
+  <div class="panel">
+    <div class="ttl" id="calTitle">Contribution calendar</div>
+    <div class="controls">
+      <label>Show days with at least <input type="range" id="minv" min="0" max="20" value="0"> <b id="minvOut">0</b></label>
+      <span id="shown"></span>
+    </div>
+    <div class="grid"><svg id="cal" height="120" role="img" aria-label="Contribution calendar"></svg></div>
+  </div>
+
+  <div class="panel">
+    <div class="ttl">The same year as relief</div>
+    <div class="controls">
+      <label>Height <input type="range" id="exag" min="1" max="6" step="0.5" value="2"></label>
+      <label>Depth <input type="range" id="depth" min="2" max="10" step="0.5" value="5"></label>
+      <label><input type="checkbox" id="flip"> Look from the other side</label>
+    </div>
+    <div class="grid"><svg id="iso" height="420" role="img" aria-label="Isometric relief of the same year"></svg></div>
+  </div>
+
+  <div class="panel">
+    <div class="ttl">Totals</div>
+    <ul class="stats" id="stats"></ul>
+  </div>
+
+  <footer>
+    Built from <a href="https://github.com/nayanvjha/nayanvjha/blob/main/data/github.json">data/github.json</a>,
+    which a daily GitHub Actions run rewrites from the public GitHub API.
+    Back to the <a href="https://github.com/nayanvjha">profile</a> or
+    <a href="https://nayanvjha.dev">nayanvjha.dev</a>.
+  </footer>
+</main>
+<div id="tip"></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const SCALE=['#141A22','#3A2D16','#6E5320','#AD7D2A','#E8A33D'];
+const SIDE_L=['#0E131A','#241C0E','#463415','#6E501B','#956824'];
+const SIDE_R=['#0B0F15','#1A140A','#332610','#523C14','#6E4D1B'];
+const el=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+const tip=document.getElementById('tip');
+let D=null;
+
+function dateOf(wi,di){
+  const d=new Date(D.weekStart[wi]+'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate()+di);
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
+}
+const level=v=>v===0?0:Math.min(4,1+Math.floor((v*4-1)/Math.max(D.totals.peak,1)));
+
+function calendar(){
+  const cell=11,gap=3,svg=document.getElementById('cal');
+  svg.innerHTML='';
+  const min=+document.getElementById('minv').value;
+  const w=D.weeks.length*(cell+gap)+10;
+  svg.setAttribute('width',w);svg.setAttribute('viewBox',`0 0 ${w} 120`);
+  let shown=0;
+  D.weeks.forEach((wk,wi)=>wk.forEach((v,di)=>{
+    const on=v>=min&&(min>0?v>0:true);
+    if(on&&v>0)shown++;
+    const r=el('rect',{class:'day',x:wi*(cell+gap)+4,y:di*(cell+gap)+8,width:cell,height:cell,
+      rx:2.5,fill:SCALE[level(v)],opacity:on?1:.12});
+    r.addEventListener('pointerenter',e=>{
+      tip.textContent=`${v} on ${dateOf(wi,di)}`;tip.style.opacity=1;
+      tip.style.left=Math.min(innerWidth-170,e.clientX+12)+'px';tip.style.top=(e.clientY-34)+'px';});
+    r.addEventListener('pointerleave',()=>tip.style.opacity=0);
+    svg.appendChild(r);
+  }));
+  document.getElementById('minvOut').textContent=min;
+  document.getElementById('shown').textContent=min>0?`${shown} days qualify`:'';
+}
+
+function iso(){
+  const svg=document.getElementById('iso');svg.innerHTML='';
+  const a=12.6,b=+document.getElementById('depth').value,
+        unit=+document.getElementById('exag').value,flip=document.getElementById('flip').checked;
+  const rows=7,cols=D.weeks.length;
+  const x0=rows*a+30,y0=90,w=x0+cols*a+40;
+  svg.setAttribute('width',w);svg.setAttribute('viewBox',`0 0 ${w} 420`);
+  const cells=[];
+  D.weeks.forEach((wk,wi)=>wk.forEach((v,di)=>cells.push([flip?cols-1-wi:wi,di,v,wi])));
+  cells.sort((p,q)=>(p[0]+p[1])-(q[0]+q[1]));
+  for(const [cw,di,v,wiReal] of cells){
+    const cx=x0+(cw-di)*a, cy=y0+(cw+di)*b, lv=level(v), hg=Math.min(v,24)*unit;
+    const g=el('g',{});
+    if(hg>0){
+      g.appendChild(el('polygon',{points:`${cx-a},${cy+b-hg} ${cx},${cy+2*b-hg} ${cx},${cy+2*b} ${cx-a},${cy+b}`,fill:SIDE_L[lv]}));
+      g.appendChild(el('polygon',{points:`${cx},${cy+2*b-hg} ${cx+a},${cy+b-hg} ${cx+a},${cy+b} ${cx},${cy+2*b}`,fill:SIDE_R[lv]}));
+    }
+    const top=el('polygon',{points:`${cx},${cy-hg} ${cx+a},${cy+b-hg} ${cx},${cy+2*b-hg} ${cx-a},${cy+b-hg}`,fill:SCALE[lv],class:'day'});
+    top.addEventListener('pointerenter',e=>{
+      tip.textContent=`${v} on ${dateOf(wiReal,di)}`;tip.style.opacity=1;
+      tip.style.left=Math.min(innerWidth-170,e.clientX+12)+'px';tip.style.top=(e.clientY-34)+'px';});
+    top.addEventListener('pointerleave',()=>tip.style.opacity=0);
+    g.appendChild(top);
+    svg.appendChild(g);
+  }
+}
+
+function totals(){
+  const t=D.totals,ul=document.getElementById('stats');
+  const rows=[[t.contributions.toLocaleString(),'CONTRIBUTIONS, 1Y'],[t.commits.toLocaleString(),'COMMITS'],
+    [t.mergedPrs.toLocaleString(),'PRS MERGED'],[t.activeDays,'ACTIVE DAYS'],
+    [t.longestStreak,'LONGEST RUN'],[t.reposWithCommits,'REPOSITORIES']];
+  ul.innerHTML=rows.map(([n,c])=>`<li><b>${n}</b><span>${c}</span></li>`).join('');
+  document.getElementById('calTitle').textContent=
+    `Contribution calendar / ${t.contributions.toLocaleString()} in the last year`;
+}
+
+fetch('github.json',{cache:'no-store'})
+  .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(d=>{D=d;totals();calendar();iso();
+    for(const id of ['minv']) document.getElementById(id).addEventListener('input',calendar);
+    for(const id of ['exag','depth','flip']) document.getElementById(id).addEventListener('input',iso);})
+  .catch(e=>{document.querySelector('.sub').insertAdjacentHTML('afterend',
+    `<p class="err">The data file could not be read (${e.message}). The profile itself is unaffected.</p>`)});
+</script>
