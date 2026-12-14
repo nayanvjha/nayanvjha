@@ -31,10 +31,30 @@
    1
   ]
  ],
+ "recent": [
+  {
+   "language": "TypeScript",
+   "name": "platform1",
+   "pushed": "2026-12-14",
+   "url": "https://github.com/nayanvjha/platform1"
+  },
+  {
+   "language": "TypeScript",
+   "name": "lighthouse",
+   "pushed": "2026-12-09",
+   "url": "https://github.com/nayanvjha/lighthouse"
+  },
+  {
+   "language": "TypeScript",
+   "name": "in-the-margins-template",
+   "pushed": "2026-09-14",
+   "url": "https://github.com/nayanvjha/in-the-margins-template"
+  }
+ ],
  "totals": {
   "activeDays": 185,
-  "commits": 2773,
-  "contributions": 4301,
+  "commits": 2774,
+  "contributions": 4302,
   "longestStreak": 38,
   "mergedPrs": 159,
   "peak": 208,
@@ -570,7 +590,7 @@
   ],
   [
    204,
-   77
+   78
   ]
  ]
 }
