@@ -25,7 +25,7 @@ MONO = "ui-monospace,SFMono-Regular,SF Mono,Menlo,Consolas,Liberation Mono,monos
 BASE_CSS = """
   text{font-family:%s;}
   .t{fill:%s} .m{fill:%s} .a{fill:%s} .d{fill:%s}
-  .lbl{font-size:9px;letter-spacing:1.6px;fill:%s}
+  .lbl{font-size:11.5px;letter-spacing:1.8px;fill:%s}
   @media (prefers-reduced-motion: reduce){
     *{animation:none !important}
   }
@@ -56,16 +56,16 @@ def svg(w, h, css, body):
 
 # ---------------------------------------------------------------- hero
 def hero(d):
-    w, h = 880, 230
+    w, h = 880, 252
     t = d["totals"]
     line = "building products that go to real customers"
     chars = len(line)
     css = """
-  .nm{font-size:40px;font-weight:700;letter-spacing:-1px}
-  .rl{font-size:13.5px}
-  .ty{font-size:13px}
-  .num{font-size:19px;font-weight:700}
-  .cap{font-size:8.5px;letter-spacing:1.4px}
+  .nm{font-size:48px;font-weight:700;letter-spacing:-1px}
+  .rl{font-size:17px}
+  .ty{font-size:16.5px}
+  .num{font-size:27px;font-weight:700}
+  .cap{font-size:11px;letter-spacing:1.5px}
   .rise{animation:rise .7s cubic-bezier(.2,.7,.3,1) backwards}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}}
   #clip rect{animation:type 2.6s steps(%d) .5s backwards}
@@ -75,7 +75,7 @@ def hero(d):
   @keyframes blink{50%%{opacity:0}}
   .sweep{animation:sweep 5.5s ease-in-out infinite}
   @keyframes sweep{0%%,100%%{opacity:0}45%%{opacity:.5}}
-""" % (chars, chars, chars * 7.82)
+""" % (chars, chars, chars * 9.92)
 
     b = [panel(w, h, "nayanvjha ~ profile")]
     # faint vertical rule grid, decorative
@@ -86,27 +86,27 @@ def hero(d):
     b.append(f'<defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="{ACCENT}" stop-opacity="0"/>'
              f'<stop offset=".5" stop-color="{ACCENT}" stop-opacity=".07"/>'
              f'<stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/></linearGradient>'
-             f'<clipPath id="clip"><rect x="34" y="150" width="{chars*7.82}" height="18"/></clipPath></defs>')
+             f'<clipPath id="clip"><rect x="34" y="158" width="{chars*9.92}" height="18"/></clipPath></defs>')
 
-    b.append(f'<text x="34" y="92" class="nm t rise">Nayan Kumar</text>')
-    b.append(f'<text x="34" y="120" class="rl m rise" style="animation-delay:.12s">'
+    b.append(f'<text x="34" y="98" class="nm t rise">Nayan Kumar</text>')
+    b.append(f'<text x="34" y="130" class="rl m rise" style="animation-delay:.12s">'
              f'CTO <tspan class="d">/</tspan> product engineer <tspan class="d">/</tspan> '
              f'security by training <tspan class="d">/</tspan> Gurugram</text>')
-    b.append(f'<g clip-path="url(#clip)"><text x="34" y="163" class="ty a">'
+    b.append(f'<g clip-path="url(#clip)"><text x="34" y="172" class="ty a">'
              f'<tspan class="d">$ </tspan>{esc(line)}</text></g>')
-    b.append(f'<rect class="car" x="{34+chars*7.82}" y="151" width="8" height="14" fill="{ACCENT}" opacity=".85"/>')
+    b.append(f'<rect class="car" x="{34+chars*9.92}" y="159" width="9" height="17" fill="{ACCENT}" opacity=".85"/>')
 
     stats = [(f'{t["contributions"]:,}', "CONTRIBUTIONS, 1Y"),
              (f'{t["commits"]:,}', "COMMITS"),
              (f'{t["mergedPrs"]:,}', "PRS MERGED"),
              (f'{t["activeDays"]}', "ACTIVE DAYS")]
     x = 34
-    b.append(f'<line x1="34" y1="183" x2="{w-34}" y2="183" stroke="{EDGE}"/>')
+    b.append(f'<line x1="34" y1="196" x2="{w-34}" y2="196" stroke="{EDGE}"/>')
     for i, (n, c) in enumerate(stats):
         b.append(f'<g class="rise" style="animation-delay:{.8+i*.1:.2f}s">'
-                 f'<text x="{x}" y="207" class="num a">{n}</text>'
-                 f'<text x="{x}" y="220" class="cap d">{c}</text></g>')
-        x += 190
+                 f'<text x="{x}" y="224" class="num a">{n}</text>'
+                 f'<text x="{x}" y="240" class="cap d">{c}</text></g>')
+        x += 200
     return svg(w, h, css, "".join(b))
 
 
@@ -129,9 +129,9 @@ def contributions(d):
   @keyframes in{from{opacity:0;transform:scale(.4)}}
   .pk{animation:pulse 2.4s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:.25;r:9}50%{opacity:.75;r:13}}
-  .cap{font-size:8.5px;letter-spacing:1.4px}
-  .mon{font-size:9px}
-  .ann{font-size:10.5px}
+  .cap{font-size:11px;letter-spacing:1.5px}
+  .mon{font-size:11.5px}
+  .ann{font-size:14px}
 """
     b = [panel(w, h, f"contribution calendar / {t['contributions']:,} in the last year")]
     peak_xy = None
@@ -192,18 +192,18 @@ ROLES = [
 
 
 def timeline():
-    w, h = 880, 196
+    w, h = 880, 212
     css = """
   .rail{stroke-dasharray:820;animation:draw 1.8s ease-out backwards}
   @keyframes draw{from{stroke-dashoffset:820}}
   .mk{animation:in .5s ease-out backwards}
   @keyframes in{from{opacity:0;transform:translateY(6px)}}
-  .yr{font-size:9px;letter-spacing:1.3px}
-  .org{font-size:12.5px;font-weight:700}
-  .rol{font-size:9.5px}
+  .yr{font-size:11px;letter-spacing:1.4px}
+  .org{font-size:16px;font-weight:700}
+  .rol{font-size:12.5px}
 """
     b = [panel(w, h, "engineering timeline")]
-    y = 104
+    y = 110
     b.append(f'<line class="rail" x1="40" y1="{y}" x2="{w-40}" y2="{y}" stroke="{EDGE}" stroke-width="2"/>')
     step = (w - 120) / (len(ROLES) - 1)
     for i, (yr, org, role, now) in enumerate(ROLES):
@@ -214,7 +214,7 @@ def timeline():
         b.append(f'<circle cx="{x}" cy="{y}" r="{5 if now else 3.5}" fill="{col}"/>')
         if now:
             b.append(f'<circle cx="{x}" cy="{y}" r="9" fill="none" stroke="{ACCENT}" stroke-opacity=".3"/>')
-        ty = y - 26 if up else y + 34
+        ty = y - 30 if up else y + 40
         b.append(f'<line x1="{x}" y1="{y + (-9 if up else 9)}" x2="{x}" y2="{ty + (10 if up else -14)}" '
                  f'stroke="{EDGE}"/>')
         # Clamp the end markers so their labels cannot overflow the panel.
@@ -241,12 +241,12 @@ DOMAINS = [
 
 
 def stack():
-    w, h = 880, 236
+    w, h = 880, 268
     css = """
   .col{animation:in .6s ease-out backwards}
   @keyframes in{from{opacity:0;transform:translateY(10px)}}
-  .hd{font-size:9.5px;letter-spacing:1.8px}
-  .it{font-size:11px}
+  .hd{font-size:12px;letter-spacing:1.8px}
+  .it{font-size:14px}
   .flow{stroke-dasharray:4 4;animation:flow 2.4s linear infinite}
   @keyframes flow{to{stroke-dashoffset:-16}}
 """
@@ -259,8 +259,8 @@ def stack():
         b.append(f'<circle cx="{x+6}" cy="64" r="4" fill="{ACCENT}"/>')
         b.append(f'<text x="{x+20}" y="68" class="hd a">{name}</text>')
         for j, it in enumerate(items):
-            b.append(f'<text x="{x+20}" y="{96+j*22}" class="it m">{esc(it)}</text>')
-            b.append(f'<line x1="{x+6}" y1="{92+j*22}" x2="{x+12}" y2="{92+j*22}" stroke="{EDGE}"/>')
+            b.append(f'<text x="{x+20}" y="{100+j*26}" class="it m">{esc(it)}</text>')
+            b.append(f'<line x1="{x+6}" y1="{95+j*26}" x2="{x+12}" y2="{95+j*26}" stroke="{EDGE}"/>')
         if i < 3:
             b.append(f'<line x1="{x+cw-16}" y1="80" x2="{x+cw-16}" y2="{h-30}" stroke="{EDGE}" stroke-opacity=".6"/>')
         b.append('</g>')
