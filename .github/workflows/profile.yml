@@ -49,4 +49,15 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -m "profile: daily rebuild $(date -u +%Y-%m-%d)"
-          git push
+          # Another run (a push and the daily cron can overlap) may have landed
+          # first. Rebase onto it and retry rather than failing the run.
+          for attempt in 1 2 3; do
+            if git push; then
+              echo "pushed on attempt $attempt"
+              exit 0
+            fi
+            echo "push rejected, rebasing onto origin/${GITHUB_REF_NAME}"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          done
+          echo "could not push after 3 attempts"
+          exit 1
