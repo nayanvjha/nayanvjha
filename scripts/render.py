@@ -1,8 +1,8 @@
 """Render the profile's SVG panels from data/github.json. Standard library only.
 
 Every panel is self-contained: it carries its own background, so it reads the
-same on GitHub's light and dark themes. GitHub strips <picture><source>, so
-theme switching is not used. Animation is CSS inside the SVG, which survives
+same on GitHub's light and dark themes. In the form tested here GitHub stripped
+<picture><source>, so theme switching is not used. Animation is CSS inside the SVG, which survives
 because the file is served as an image, and every animation is disabled under
 prefers-reduced-motion with the finished state as the default.
 """

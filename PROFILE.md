@@ -109,29 +109,33 @@ times.
 
 The profile as it stood before this redesign is tagged. To restore it exactly:
 
+Stop the automation first, or it will rebuild the panels straight after the
+reset, and the file that defines it will be gone:
+
+```
+gh workflow disable "Rebuild profile" --repo nayanvjha/nayanvjha
+```
+
+```
+gh api -X DELETE repos/nayanvjha/nayanvjha/pages
+```
+
+Then restore:
+
 ```
 git fetch origin --tags
 git reset --hard pre-redesign
 git push --force-with-lease origin main
 ```
 
-That returns the old README and removes the panels. Disable the workflow too,
-or it will rebuild them:
-
-```
-gh workflow disable "Rebuild profile" --repo nayanvjha/nayanvjha
-```
+`git show pre-redesign:README.md` was checked and does hold the original
+template README, with none of the generated panels.
 
 A full clone of the original repository, with history, is also kept outside this
 repository at `/Volumes/WD GREEN/Portfolio/github-profile/backup`.
 
-To take down only the companion page, disable Pages:
-
-```
-gh api -X DELETE repos/nayanvjha/nayanvjha/pages
-```
-
-To stop only the automation and keep the design, disable the workflow. The panels
+To take down only the companion page, delete the Pages site with the command
+above and leave everything else alone. To stop only the automation and keep the design, disable the workflow. The panels
 stay exactly as they were on the last run.
 
 ## Still to do, and only you can do these
