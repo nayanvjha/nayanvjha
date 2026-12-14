@@ -1,0 +1,276 @@
+"""Render the profile's SVG panels from data/github.json. Standard library only.
+
+Every panel is self-contained: it carries its own background, so it reads the
+same on GitHub's light and dark themes. GitHub strips <picture><source>, so
+theme switching is not used. Animation is CSS inside the SVG, which survives
+because the file is served as an image, and every animation is disabled under
+prefers-reduced-motion with the finished state as the default.
+"""
+import json, os, datetime
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT = os.path.join(ROOT, "assets")
+
+INK = "#0A0E14"       # panel
+EDGE = "#1B2430"      # hairline
+TEXT = "#E8EDF2"
+MUTED = "#8795A4"
+DIM = "#59646F"
+ACCENT = "#E8A33D"    # single signal colour
+ACCENT_DIM = "#8A6424"
+SCALE = ["#141A22", "#3A2D16", "#6E5320", "#AD7D2A", "#E8A33D"]
+MONO = "ui-monospace,SFMono-Regular,SF Mono,Menlo,Consolas,Liberation Mono,monospace"
+
+BASE_CSS = """
+  text{font-family:%s;}
+  .t{fill:%s} .m{fill:%s} .a{fill:%s} .d{fill:%s}
+  .lbl{font-size:9px;letter-spacing:1.6px;fill:%s}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important}
+  }
+""" % (MONO, TEXT, MUTED, ACCENT, DIM, DIM)
+
+
+def esc(s):
+    return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
+def panel(w, h, title=None):
+    """Window chrome shared by every panel."""
+    s = [f'<rect width="{w}" height="{h}" rx="10" fill="{INK}"/>',
+         f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="9.5" fill="none" stroke="{EDGE}"/>']
+    if title:
+        s.append(f'<line x1="0" y1="34" x2="{w}" y2="34" stroke="{EDGE}"/>')
+        for i, c in enumerate([DIM, DIM, ACCENT_DIM]):
+            s.append(f'<circle cx="{20+i*15}" cy="17" r="3.5" fill="{c}"/>')
+        s.append(f'<text x="74" y="21" class="lbl">{esc(title)}</text>')
+    return "".join(s)
+
+
+def svg(w, h, css, body):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+            f'viewBox="0 0 {w} {h}" role="img">'
+            f'<style>{BASE_CSS}{css}</style>{body}</svg>')
+
+
+# ---------------------------------------------------------------- hero
+def hero(d):
+    w, h = 880, 230
+    t = d["totals"]
+    line = "building products that go to real customers"
+    chars = len(line)
+    css = """
+  .nm{font-size:40px;font-weight:700;letter-spacing:-1px}
+  .rl{font-size:13.5px}
+  .ty{font-size:13px}
+  .num{font-size:19px;font-weight:700}
+  .cap{font-size:8.5px;letter-spacing:1.4px}
+  .rise{animation:rise .7s cubic-bezier(.2,.7,.3,1) backwards}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}}
+  #clip rect{animation:type 2.6s steps(%d) .5s backwards}
+  @keyframes type{from{width:0}}
+  .car{animation:car 2.6s steps(%d) .5s backwards, blink 1.06s step-end 3.1s infinite}
+  @keyframes car{from{transform:translateX(-%dpx)}}
+  @keyframes blink{50%%{opacity:0}}
+  .sweep{animation:sweep 5.5s ease-in-out infinite}
+  @keyframes sweep{0%%,100%%{opacity:0}45%%{opacity:.5}}
+""" % (chars, chars, chars * 7.82)
+
+    b = [panel(w, h, "nayanvjha ~ profile")]
+    # faint vertical rule grid, decorative
+    for x in range(60, w - 40, 58):
+        b.append(f'<line x1="{x}" y1="52" x2="{x}" y2="{h-20}" stroke="{EDGE}" stroke-opacity=".5"/>')
+    b.append(f'<rect class="sweep" x="0" y="35" width="{w}" height="{h-35}" '
+             f'fill="url(#g1)"/>')
+    b.append(f'<defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="{ACCENT}" stop-opacity="0"/>'
+             f'<stop offset=".5" stop-color="{ACCENT}" stop-opacity=".07"/>'
+             f'<stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/></linearGradient>'
+             f'<clipPath id="clip"><rect x="34" y="150" width="{chars*7.82}" height="18"/></clipPath></defs>')
+
+    b.append(f'<text x="34" y="92" class="nm t rise">Nayan Kumar</text>')
+    b.append(f'<text x="34" y="120" class="rl m rise" style="animation-delay:.12s">'
+             f'CTO <tspan class="d">/</tspan> product engineer <tspan class="d">/</tspan> '
+             f'security by training <tspan class="d">/</tspan> Gurugram</text>')
+    b.append(f'<g clip-path="url(#clip)"><text x="34" y="163" class="ty a">'
+             f'<tspan class="d">$ </tspan>{esc(line)}</text></g>')
+    b.append(f'<rect class="car" x="{34+chars*7.82}" y="151" width="8" height="14" fill="{ACCENT}" opacity=".85"/>')
+
+    stats = [(f'{t["contributions"]:,}', "CONTRIBUTIONS, 1Y"),
+             (f'{t["commits"]:,}', "COMMITS"),
+             (f'{t["mergedPrs"]:,}', "PRS MERGED"),
+             (f'{t["activeDays"]}', "ACTIVE DAYS")]
+    x = 34
+    b.append(f'<line x1="34" y1="183" x2="{w-34}" y2="183" stroke="{EDGE}"/>')
+    for i, (n, c) in enumerate(stats):
+        b.append(f'<g class="rise" style="animation-delay:{.8+i*.1:.2f}s">'
+                 f'<text x="{x}" y="207" class="num a">{n}</text>'
+                 f'<text x="{x}" y="220" class="cap d">{c}</text></g>')
+        x += 190
+    return svg(w, h, css, "".join(b))
+
+
+# -------------------------------------------------------- contributions
+def contributions(d):
+    weeks, t = d["weeks"], d["totals"]
+    cell, gap = 11, 3
+    left, top = 40, 74
+    w, h = 880, top + 7 * (cell + gap) + 66
+    peak = t["peak"]
+
+    def lvl(v):
+        if v == 0:
+            return 0
+        r = v / peak
+        return 1 if r <= .08 else 2 if r <= .22 else 3 if r <= .5 else 4
+
+    css = """
+  .c{animation:in .5s ease-out backwards}
+  @keyframes in{from{opacity:0;transform:scale(.4)}}
+  .pk{animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.25;r:9}50%{opacity:.75;r:13}}
+  .cap{font-size:8.5px;letter-spacing:1.4px}
+  .mon{font-size:9px}
+  .ann{font-size:10.5px}
+"""
+    b = [panel(w, h, f"contribution calendar / {t['contributions']:,} in the last year")]
+    peak_xy = None
+    months = {}
+    for wi, week in enumerate(weeks):
+        x = left + wi * (cell + gap)
+        ws = d["weekStart"][wi]
+        m = ws[:7]
+        if m not in months:
+            months[m] = x
+        for di, v in enumerate(week):
+            y = top + di * (cell + gap)
+            l = lvl(v)
+            delay = (wi * 7 + di) * 0.0022
+            b.append(f'<rect class="c" x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2.5" '
+                     f'fill="{SCALE[l]}" style="animation-delay:{delay:.3f}s"/>')
+            if v == peak and peak_xy is None:
+                peak_xy = (x + cell / 2, y + cell / 2)
+
+    for m, x in list(months.items())[::2]:
+        lab = datetime.date(int(m[:4]), int(m[5:7]), 1).strftime("%b").upper()
+        b.append(f'<text x="{x}" y="{top-9}" class="mon d">{lab}</text>')
+    for di, lab in ((1, "MON"), (3, "WED"), (5, "FRI")):
+        b.append(f'<text x="8" y="{top+di*(cell+gap)+9}" class="cap d">{lab}</text>')
+
+    if peak_xy:
+        px, py = peak_xy
+        b.append(f'<circle class="pk" cx="{px}" cy="{py}" r="9" fill="none" stroke="{ACCENT}" stroke-width="1.5"/>')
+        ty = h - 36
+        b.append(f'<line x1="{px}" y1="{py+12}" x2="{px}" y2="{ty-12}" stroke="{ACCENT_DIM}" stroke-dasharray="2 3"/>')
+        anchor = "end" if px > 620 else "start"
+        dx = -8 if anchor == "end" else 8
+        date = datetime.date.fromisoformat(t["peakDate"]).strftime("%d %b %Y")
+        b.append(f'<text x="{px+dx}" y="{ty-2}" class="ann a" text-anchor="{anchor}">'
+                 f'{peak} contributions on {date}</text>')
+        b.append(f'<text x="{px+dx}" y="{ty+12}" class="cap d" text-anchor="{anchor}">BUSIEST DAY OF THE YEAR</text>')
+
+    lx = w - 150
+    b.append(f'<text x="{lx-26}" y="{h-18}" class="cap d">LESS</text>')
+    for i, c in enumerate(SCALE):
+        b.append(f'<rect x="{lx+i*15}" y="{h-27}" width="11" height="11" rx="2.5" fill="{c}"/>')
+    b.append(f'<text x="{lx+78}" y="{h-18}" class="cap d">MORE</text>')
+    b.append(f'<text x="40" y="{h-18}" class="cap d">'
+             f'{t["activeDays"]} ACTIVE DAYS &#183; LONGEST RUN {t["longestStreak"]} DAYS &#183; '
+             f'{t["reposWithCommits"]} REPOSITORIES</text>')
+    return svg(w, h, css, "".join(b))
+
+
+# ------------------------------------------------------------- timeline
+ROLES = [
+    ("2024", "C-DAC Noida", "Security engineer, intern", False),
+    ("2025", "EY", "Technology and GRC, intern", False),
+    ("2025", "Bosch Global", "EV infrastructure, intern", False),
+    ("2026", "KPMG India", "Digital transformation, intern", False),
+    ("2026", "Rapidry", "CTO, live in Gurgaon", True),
+    ("2026", "Tatva Environment", "Co-founder and CTO", True),
+]
+
+
+def timeline():
+    w, h = 880, 196
+    css = """
+  .rail{stroke-dasharray:820;animation:draw 1.8s ease-out backwards}
+  @keyframes draw{from{stroke-dashoffset:820}}
+  .mk{animation:in .5s ease-out backwards}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}}
+  .yr{font-size:9px;letter-spacing:1.3px}
+  .org{font-size:12.5px;font-weight:700}
+  .rol{font-size:9.5px}
+"""
+    b = [panel(w, h, "engineering timeline")]
+    y = 104
+    b.append(f'<line class="rail" x1="40" y1="{y}" x2="{w-40}" y2="{y}" stroke="{EDGE}" stroke-width="2"/>')
+    step = (w - 120) / (len(ROLES) - 1)
+    for i, (yr, org, role, now) in enumerate(ROLES):
+        x = 60 + i * step
+        col = ACCENT if now else DIM
+        up = i % 2 == 0
+        b.append(f'<g class="mk" style="animation-delay:{.25+i*.12:.2f}s">')
+        b.append(f'<circle cx="{x}" cy="{y}" r="{5 if now else 3.5}" fill="{col}"/>')
+        if now:
+            b.append(f'<circle cx="{x}" cy="{y}" r="9" fill="none" stroke="{ACCENT}" stroke-opacity=".3"/>')
+        ty = y - 26 if up else y + 34
+        b.append(f'<line x1="{x}" y1="{y + (-9 if up else 9)}" x2="{x}" y2="{ty + (10 if up else -14)}" '
+                 f'stroke="{EDGE}"/>')
+        b.append(f'<text x="{x}" y="{ty-16}" class="yr d" text-anchor="middle">{yr}</text>')
+        b.append(f'<text x="{x}" y="{ty}" class="org t" text-anchor="middle">{esc(org)}</text>')
+        b.append(f'<text x="{x}" y="{ty+14}" class="rol m" text-anchor="middle">{esc(role)}</text>')
+        b.append('</g>')
+    return svg(w, h, css, "".join(b))
+
+
+# ---------------------------------------------------------------- stack
+DOMAINS = [
+    ("PRODUCT", ["React and Next.js", "React Native, Expo", "Node.js, NestJS", "PostgreSQL, Redis"]),
+    ("INTELLIGENCE", ["LLM workflows", "Retrieval, Neo4j", "Vector search", "scikit-learn, PyTorch"]),
+    ("SECURITY", ["OWASP, app security", "TLS and PKI", "Anomaly detection", "Deception systems"]),
+    ("PLATFORM", ["Docker, Linux", "CI and continuous deploy", "Railway, Vercel, AWS", "WebSockets, realtime"]),
+]
+
+
+def stack():
+    w, h = 880, 236
+    css = """
+  .col{animation:in .6s ease-out backwards}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}}
+  .hd{font-size:9.5px;letter-spacing:1.8px}
+  .it{font-size:11px}
+  .flow{stroke-dasharray:4 4;animation:flow 2.4s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-16}}
+"""
+    b = [panel(w, h, "what i actually build with")]
+    cw = (w - 80) / 4
+    b.append(f'<line class="flow" x1="40" y1="64" x2="{w-40}" y2="64" stroke="{ACCENT_DIM}" stroke-opacity=".6"/>')
+    for i, (name, items) in enumerate(DOMAINS):
+        x = 40 + i * cw
+        b.append(f'<g class="col" style="animation-delay:{.15+i*.1:.2f}s">')
+        b.append(f'<circle cx="{x+6}" cy="64" r="4" fill="{ACCENT}"/>')
+        b.append(f'<text x="{x+20}" y="68" class="hd a">{name}</text>')
+        for j, it in enumerate(items):
+            b.append(f'<text x="{x+20}" y="{96+j*22}" class="it m">{esc(it)}</text>')
+            b.append(f'<line x1="{x+6}" y1="{92+j*22}" x2="{x+12}" y2="{92+j*22}" stroke="{EDGE}"/>')
+        if i < 3:
+            b.append(f'<line x1="{x+cw-16}" y1="80" x2="{x+cw-16}" y2="{h-30}" stroke="{EDGE}" stroke-opacity=".6"/>')
+        b.append('</g>')
+    return svg(w, h, css, "".join(b))
+
+
+def main():
+    with open(os.path.join(ROOT, "data", "github.json")) as f:
+        d = json.load(f)
+    os.makedirs(OUT, exist_ok=True)
+    files = {"hero.svg": hero(d), "contributions.svg": contributions(d),
+             "timeline.svg": timeline(), "stack.svg": stack()}
+    for name, content in files.items():
+        with open(os.path.join(OUT, name), "w") as f:
+            f.write(content)
+        print(f"{name:20} {len(content)/1024:6.1f} KB")
+
+
+if __name__ == "__main__":
+    main()
